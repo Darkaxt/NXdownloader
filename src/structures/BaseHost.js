@@ -1,5 +1,6 @@
 class Host {
-    constructor() {
+    constructor(http) {
+        this.http = http;
         this.name = "";
         this.baseUrl = "";
     }

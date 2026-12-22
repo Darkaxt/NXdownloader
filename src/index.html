@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NX Downloader</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data:; base-uri 'none'; form-action 'none'">
     <style>
         :root {
             --bg: #0b0b0f;
@@ -313,6 +314,11 @@
         .toast.show {
             opacity: 1
         }
+        .byparr-settings { margin: 12px 0; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
+        .byparr-settings label { display: block; margin-bottom: 8px; }
+        .byparr-settings input { width: min(100%, 400px); padding: 10px; margin-right: 8px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+        .byparr-settings button { margin: 4px; }
+        .byparr-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; color: var(--muted); }
     </style>
     <script src="renderer.js"></script>
 </head>

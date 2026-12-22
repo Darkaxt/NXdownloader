@@ -1,10 +1,9 @@
-const axios = require("axios");
 const cheerio = require("cheerio");
 const BaseHost = require("../structures/BaseHost");
 
 class Ziperto extends BaseHost {
-    constructor() {
-        super();
+    constructor(http) {
+        super(http);
         this.name = "Ziperto";
         this.baseUrl = "https://ziperto.com";
     }
@@ -12,7 +11,7 @@ class Ziperto extends BaseHost {
     async searchGame(query) {
         const url = `${this.baseUrl}/?s=${encodeURIComponent(query)}`;
 
-        const res = await axios.get(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const res = await this.http.get(url, { headers: { "User-Agent": "Mozilla/5.0" } });
         const $ = cheerio.load(res.data);
 
         const results = [];
@@ -42,7 +41,7 @@ class Ziperto extends BaseHost {
     }
 
     async getDownloadBlocks(url) {
-        const res = await axios.get(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const res = await this.http.get(url, { headers: { "User-Agent": "Mozilla/5.0" } });
         const $ = cheerio.load(res.data);
 
         const blocks = {};
