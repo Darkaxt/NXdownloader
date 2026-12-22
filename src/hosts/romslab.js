@@ -1,17 +1,16 @@
-const axios = require("axios");
 const cheerio = require("cheerio");
 const BaseHost = require("../structures/BaseHost");
 
 class Romslab extends BaseHost {
-  constructor() {
-    super();
+  constructor(http) {
+    super(http);
     this.name = "Romslab";
     this.baseUrl = "https://romslab.com";
   }
 
   async searchGame(query) {
     const url = `${this.baseUrl}/?s=${encodeURIComponent(query)}`;
-    const res = await axios.get(url, {
+    const res = await this.http.get(url, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
         "Accept": "text/html,application/xhtml+xml",
@@ -45,7 +44,7 @@ class Romslab extends BaseHost {
 
 
   async getDownloadBlocks(url) {
-    const res = await axios.get(url, {
+    const res = await this.http.get(url, {
       headers: {
         "User-Agent": "Mozilla/5.0",
         "Accept": "text/html",

@@ -1,19 +1,18 @@
-const axios = require("axios");
 const puppeteer = require('puppeteer');
 const cheerio = require("cheerio");
 const BaseHost = require("../structures/BaseHost");
 
 
 class NSWPedia extends BaseHost {
-    constructor() {
-        super();
+    constructor(http) {
+        super(http);
         this.name = "NSWPedia";
         this.baseUrl = "https://nswpedia.com";
     }
 
     async searchGame(query) {
         const url = `${this.baseUrl}/?s=${encodeURIComponent(query)}`;
-        const res = await axios.get(url, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const res = await this.http.get(url, { headers: { "User-Agent": "Mozilla/5.0" } });
         const $ = cheerio.load(res.data);
 
         const results = [];
@@ -39,7 +38,7 @@ class NSWPedia extends BaseHost {
     }
 
     async getDownloadBlocks(gameUrl) {
-        const res = await axios.get(gameUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
+        const res = await this.http.get(gameUrl, { headers: { "User-Agent": "Mozilla/5.0" } });
         const $ = cheerio.load(res.data);
 
         const href = $(".btn-block a").first().attr("href");
@@ -49,34 +48,43 @@ class NSWPedia extends BaseHost {
     }
 
     async getRealBlocks(url) {
-        const res = await axios.get(url);
+        const res = await this.http.get(url);
         const $ = cheerio.load(res.data);
 
         const browser = await puppeteer.launch({ headless: true });
-        const page = await browser.newPage();
+        const signal = this.http.signal;
+        const abort = () => { void browser.close().catch(() => {}); };
+        signal?.addEventListener("abort", abort, { once: true });
+        try {
+            signal?.throwIfAborted();
+            const page = await browser.newPage();
 
-        const blocks = {};
+            const blocks = {};
 
-        const rows = $(".table-download tbody tr").toArray();
+            const rows = $(".table-download tbody tr").toArray();
 
-        for (const row of rows) {
-            const cols = $(row).find("td");
-            const a = $(cols[0]).find("a");
+            for (const row of rows) {
+                signal?.throwIfAborted();
+                const cols = $(row).find("td");
+                const a = $(cols[0]).find("a");
 
-            const name = a.text().trim();
-            const downloadPageUrl = new URL(a.attr("href"), this.baseUrl).href;
+                const name = a.text().trim();
+                const downloadPageUrl = new URL(a.attr("href"), this.baseUrl).href;
 
-            const realUrl = await this.getRealUrl(downloadPageUrl, page);
-            const host = this.getDomainName(realUrl);
+                const realUrl = await this.getRealUrl(downloadPageUrl, page);
+                const host = this.getDomainName(realUrl);
 
-            blocks[name] = [{
-                link: realUrl,
-                host
-            }];
+                blocks[name] = [{
+                    link: realUrl,
+                    host
+                }];
+            }
+
+            return blocks;
+        } finally {
+            signal?.removeEventListener("abort", abort);
+            await browser.close().catch(() => {});
         }
-
-        await browser.close();
-        return blocks;
     }
 
 

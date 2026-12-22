@@ -1,30 +1,25 @@
-const fs = require('fs');
+const fs = require('node:fs');
+const path = require('node:path');
 
 class HostsLoader {
     constructor() {
         this.hosts = new Map();
-        this.init()
-    }
-
-    load(hostName) {
-        const host = require(__dirname + `/../hosts/${hostName}`);
-        const instance = new host();
-        this.hosts.set(host.name, instance);
-    }
-
-    isLoaded(hostName) {
-        return !!this.hosts.has(hostName);
-    }
-
-    init() {
-        const routes = fs.readdirSync(__dirname + '/../hosts').filter(file => file.endsWith(".js"));
-        routes.forEach(file => {
-            if (!this.isLoaded(file.split(".")[0])) {
-                this.load(file)
-            }
+        const directory = path.join(__dirname, '../hosts');
+        for (const file of fs.readdirSync(directory).filter(file => file.endsWith('.js'))) {
+            const Host = require(path.join(directory, file));
+            const { name, baseUrl } = new Host();
+            this.hosts.set(name, { Host, name, baseUrl });
         }
-        );
+    }
+
+    list() {
+        return Array.from(this.hosts.keys());
+    }
+
+    create(name, http) {
+        const entry = this.hosts.get(name);
+        if (!entry) throw new Error('Unknown provider.');
+        return new entry.Host(http);
     }
 }
-
 module.exports = HostsLoader;

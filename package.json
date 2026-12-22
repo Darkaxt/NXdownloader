@@ -6,12 +6,13 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder"
+    "build": "electron-builder",
+    "test": "node --test"
   },
   "build": {
     "publish": null,
-    "appId": "com.just.nxdownloader",
-    "productName": "NXDownloader",
+    "appId": "com.darkaxt.nxdownloader",
+    "productName": "NXDownloader Byparr",
     "files": [
       "index.js",
       "src/**/*",
@@ -50,7 +51,7 @@
     "puppeteer": "^24.31.0"
   },
   "devDependencies": {
-    "electron": "^28.0.0",
+    "electron": "44.13.3",
     "electron-builder": "^26.0.12"
   }
 }

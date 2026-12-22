@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "byparr-fallback" ]
   pull_request:
     branches: [ "main" ]
 
@@ -26,6 +26,7 @@ jobs:
       - name: Build
         run: |
           npm install
+          npm test
           npm run build
       
       - name: Upload artifacts
